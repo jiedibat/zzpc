@@ -1,0 +1,19 @@
+<launch>
+    <include file="$(find arm_controller)/launch/arm_controller.launch"/>
+    
+    <!-- 开启摄像头 -->
+	<include file="$(find ar_pose)/launch/usbcam_hand.launch" />
+	<!--发布一个end到/hand_cam/usbcam的固定tf-->
+	<!-- <node pkg="tf" type="static_transform_publisher" name="actuator_to_cam" args="0.04377063328371155, 0.003813850984944251, 0.03116539213511265 -1.57079632679 0 3.1415926 end hand_cam/usb_cam 10"/> -->
+        <node name="visual_recognition" pkg="visual_recognition" type="yolo_detector.py" output="screen">
+        <!-- yolov3项目目录 -->
+        <param name="yolov_path" value="$(find visual_recognition)/yolov5"/>
+        <!-- 权重文件目录 -->
+        <param name="weight_path" value="$(find visual_recognition)/weights/best.pt"/>
+        <!-- 结果置信度 -->
+        <param name="conf" value="0.7"/>
+    </node>
+    <node name="visual_grab" pkg="visual_recognition" type="grab.py" output="screen"/>
+    <!-- 启动rviz -->
+    <node name="rviz" pkg="rviz" type="rviz" args="-d $(find visual_recognition)/rviz/visual.rviz"/>
+</launch>
